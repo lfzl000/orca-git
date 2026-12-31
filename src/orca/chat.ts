@@ -1,3 +1,4 @@
+import { orcaCli } from './open.js';
 import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
@@ -18,7 +19,7 @@ const expired = '提交草稿请求已失效，请回到 Orca Git 重新生成�
 const requestTimeout = 105_000;
 
 export const runOrca: OrcaCommand = async (args, signal) => {
-  const cli = process.env.ORCA_GIT_CLI || process.env.ORCA_CLI_COMMAND || 'orca';
+  const cli = orcaCli();
   try {
     const { stdout } = await promisify(execFile)(cli, [...args, '--json'], {
       signal, timeout: args[1] === 'wait' ? requestTimeout : 10000, maxBuffer: 4 * 1024 * 1024,

@@ -2,6 +2,18 @@
 
 在 Orca 主工作区或右侧栏查看代码差异、管理分支和提交历史，以及从同一份工作区里挑出某个会话的改动单独提交。基于 `agy-git` 0.3.0（`ee9d933`）移植，使用 Orca 的 HTML 面板、自定义编辑器、本地 Node Worker 和 MCP。两个项目的设置和会话记录互相独立。
 
+## 从 Orca 插件商店安装
+
+在 [Orca 插件商店](https://orca.dev/plugins/lfzl000/orca-git) 搜索 **Orca Git**，确认发布者为 `lfzl000`，查看权限并安装。需要 Orca 1.4.328 或更新版本、Git 和 PATH 中可用的 Node.js 20+。也可通过 Orca CLI 安装指定版本。
+
+```sh
+orca plugin install lfzl000/orca-git@v0.3.0 --json
+```
+
+商店版标识为 `lfzl000.git-sessions`。如果已安装本地开发版 `local.git-sessions`，请避免同时启用两个版本，以免重复注册 MCP 和编辑器。
+
+![按会话查看文件改动和代码差异](assets/changes.png)
+
 ## 展开到主工作区
 
 在右侧栏选择本地 Git 仓库，点击仓库选择框右边的 **展开**。Orca 会在主工作区打开或复用 Git 标签页，收起右侧栏，保留左侧导航、顶部标签栏和底部状态栏。查看文件差异时，也可直接点差异标题旁的展开图标。
@@ -101,9 +113,11 @@ orca plugin open local.git-sessions --panel git --json
 orca plugin logs local.git-sessions --json
 ```
 
-安装来源是本机 `dist/`。构建时 MCP 启动命令会写入 Node 和 `dist/server.mjs` 的绝对路径。请保留构建目录。更换 Node 路径后重新构建并更新插件。迁移到另一台电脑或移动工程目录时，请从新位置重新构建并安装。
+本地开发版的安装来源是本机 `dist/`。构建时 MCP 启动命令会写入 Node 和 `dist/server.mjs` 的绝对路径。请保留构建目录。更换 Node 路径后重新构建并更新插件。迁移到另一台电脑或移动工程目录时，请从新位置重新构建并安装。
 
 ## 开发与验证
+
+`npm run build:store` 会生成商店所需的根目录 `orca-plugin.json` 和 `plugin/`。发布时将它们与源码和 `assets/` 一起提交，再创建与版本号对应的 Git 标签。
 
 ```sh
 npm run types

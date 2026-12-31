@@ -1,0 +1,113 @@
+{
+  "manifestVersion": 2,
+  "id": "git-sessions",
+  "name": "Orca Git",
+  "description": "查看变更、分支和提交图，按项目规范生成提交信息，按会话预览和隔离提交。",
+  "license": "MIT",
+  "version": "0.3.0",
+  "engines": {
+    "orca": ">=1.4.328"
+  },
+  "execution": "trusted-worker",
+  "main": "plugin/worker.mjs",
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:write"
+    },
+    {
+      "kind": "secrets:own"
+    }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "git",
+        "title": "Orca Git",
+        "icon": "branch",
+        "ui": "html",
+        "entry": "plugin/app.html"
+      }
+    ],
+    "customEditors": [
+      {
+        "id": "git-workspace",
+        "title": "Orca Git",
+        "filenames": [
+          "Orca Git.orcagit"
+        ],
+        "entry": "plugin/workspace.html"
+      }
+    ],
+    "commands": [
+      {
+        "id": "showGit",
+        "title": "Orca Git · 打开 Git 会话管理",
+        "when": "workspace"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "git-changes",
+        "text": "Orca Git",
+        "tooltip": "打开 Orca Git 查看并提交会话改动",
+        "icon": "branch",
+        "command": "showGit"
+      }
+    ],
+    "hooks": [
+      {
+        "event": "agent.tool.before"
+      },
+      {
+        "event": "agent.tool.after"
+      }
+    ],
+    "events": [
+      {
+        "on": "workspace.changed"
+      },
+      {
+        "on": "agent.status.changed"
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "orca_git",
+        "command": "node",
+        "args": [
+          "--input-type=module",
+          "--eval",
+          "import { readFileSync } from 'node:fs'; import { homedir } from 'node:os'; import { join, isAbsolute } from 'node:path'; import { pathToFileURL } from 'node:url'; import { createHash } from 'node:crypto'; const home = homedir(); const env = process.env; const data = env.ORCA_USER_DATA_PATH || (process.platform === 'darwin' ? join(home, 'Library', 'Application Support', 'orca') : process.platform === 'win32' ? join(env.APPDATA || join(home, 'AppData', 'Roaming'), 'orca') : join(env.XDG_CONFIG_HOME || join(home, '.config'), 'orca')); if (!isAbsolute(data)) throw Error('Expected an absolute Orca data directory'); const root = join(data, 'plugins', 'lfzl000.git-sessions'); const current = readFileSync(join(root, 'current'), 'utf8').trim(); if (!/^[a-f0-9]{64}$/.test(current)) throw Error('Invalid Orca Git install'); const file = join(root, current, 'plugin', 'server.mjs'); if (createHash('sha256').update(readFileSync(file)).digest('hex') !== 'fece8ab010dceac4a0608f63fcd00830dcd63128a1fea88c857a5d6cb1051973') throw Error('Orca Git version changed. Restart the agent to reload its MCP settings.'); await import(pathToFileURL(file).href);"
+        ]
+      }
+    ]
+  },
+  "repository": "https://github.com/lfzl000/orca-git",
+  "author": {
+    "name": "lfzl000",
+    "url": "https://github.com/lfzl000"
+  },
+  "icon": "assets/icon.png",
+  "cover": {
+    "path": "assets/cover.png",
+    "alt": "Orca Git — review diffs and commit by session"
+  },
+  "screenshots": [
+    {
+      "path": "assets/changes.png",
+      "alt": "Session changes and line diff",
+      "caption": "Review changes grouped by session before committing."
+    },
+    {
+      "path": "assets/history.png",
+      "alt": "Branches and commit history",
+      "caption": "Explore branches, the commit graph and file changes side by side."
+    }
+  ]
+}

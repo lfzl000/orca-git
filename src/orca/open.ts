@@ -1,10 +1,16 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 
+const pluginKey = process.env.ORCA_GIT_PLUGIN_KEY || 'local.git-sessions';
+
+export function orcaCli() {
+  return process.env.ORCA_GIT_CLI || process.env.ORCA_CLI_COMMAND || (process.platform === 'linux' ? 'orca-ide' : 'orca');
+}
+
 async function openView(target: '--panel' | '--editor', value: string) {
-  const cli = process.env.ORCA_GIT_CLI || process.env.ORCA_CLI_COMMAND || 'orca';
+  const cli = orcaCli();
   try {
-    const { stdout } = await promisify(execFile)(cli, ['plugin','open','local.git-sessions',target,value,'--json'],
+    const { stdout } = await promisify(execFile)(cli, ['plugin','open',pluginKey,target,value,'--json'],
       { timeout: 10_000, maxBuffer: 32_768 });
     if (JSON.parse(stdout).ok) return;
   } catch { /* Don't pass CLI command arguments through to the UI. */ }

@@ -8,7 +8,7 @@ import { openPanel } from '../orca/open.js';
 import { TOOL_DEFINITIONS, handleToolCall } from './tools.js';
 
 const store = new PluginStore(process.argv.find(a => a.startsWith('--data_dir='))?.slice(11));
-const server = new Server({ name: 'orca-git', version: '0.2.2' }, { capabilities: { tools: {} } });
+const server = new Server({ name: 'orca-git', version: process.env.ORCA_GIT_VERSION || '0.3.0' }, { capabilities: { tools: {} } });
 // The agent and the panel have separate entry points. In particular, credentials,
 // reset, discard, and panel preferences are never exposed as model tools.
 const tools = TOOL_DEFINITIONS.filter(t => !t.name.startsWith('app_'))

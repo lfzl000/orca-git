@@ -10,6 +10,7 @@
     "test": "vitest run",
     "check:styles": "node scripts/check-style-classes.mjs",
     "build": "node scripts/build.mjs",
+    "build:store": "node scripts/build.mjs --store",
     "validate": "node scripts/orca.mjs plugin validate dist --json",
     "install:local": "npm run build && node scripts/orca.mjs plugin install dist --json",
     "pretest": "npm run build",
