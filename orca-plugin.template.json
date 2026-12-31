@@ -1,0 +1,24 @@
+{
+  "manifestVersion": 2,
+  "id": "git-sessions",
+  "name": "Orca Git",
+  "description": "查看变更、分支和提交图，按项目规范生成提交信息，按会话预览和隔离提交。",
+  "license": "MIT",
+  "version": "0.3.0",
+  "engines": { "orca": ">=1.4.328" },
+  "execution": "trusted-worker",
+  "main": "worker.mjs",
+  "capabilities": [
+    {"kind": "workspace:read"}, {"kind": "agent:read"}, {"kind": "workspace:write"},
+    {"kind": "secrets:own"}
+  ],
+  "contributes": {
+    "panels": [{"id":"git","title":"Orca Git","icon":"branch","ui":"html","entry":"app.html"}],
+    "customEditors": [{"id":"git-workspace","title":"Orca Git","filenames":["Orca Git.orcagit"],"entry":"workspace.html"}],
+    "commands": [{"id":"showGit","title":"Orca Git · 打开 Git 会话管理","when":"workspace"}],
+    "statusBarItems": [{"id":"git-changes","text":"Orca Git","tooltip":"打开 Orca Git 查看并提交会话改动","icon":"branch","command":"showGit"}],
+    "hooks": [{"event":"agent.tool.before"},{"event":"agent.tool.after"}],
+    "events": [{"on":"workspace.changed"},{"on":"agent.status.changed"}],
+    "mcpServers": [{"name":"orca_git","command":"node","args":["server.mjs"]}]
+  }
+}
